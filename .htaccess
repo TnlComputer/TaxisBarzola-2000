@@ -1,0 +1,63 @@
+
+# DO NOT REMOVE THIS LINE AND THE LINES BELOW HOTLINKID:WhWMty
+RewriteEngine on
+RewriteCond %{HTTP_REFERER} !^$
+RewriteCond %{HTTP_REFERER} !^https://taxisbarzola.com.ar/.*$      [NC]
+RewriteCond %{HTTP_REFERER} !^https://taxisbarzola.com.ar/$      [NC]
+RewriteCond %{HTTP_REFERER} !^https://www.taxisbarzola.com.ar/.*$      [NC]
+RewriteCond %{HTTP_REFERER} !^https://www.taxisbarzola.com.ar/$      [NC]
+RewriteRule .*\.(.*)$ https://www.taxisbarzola.com.ar [R,NC]
+AddOutputFilterByType DEFLATE text/html
+AddOutputFilterByType DEFLATE text/plain
+AddOutputFilterByType DEFLATE text/xml
+AddOutputFilterByType DEFLATE text/css
+AddOutputFilterByType DEFLATE application/javascript
+AddCharset UTF-8 .php
+AddCharset ISO-8859-1 .html
+ExpiresActive On
+ExpiresByType image/gif "access plus 6 months"
+ExpiresByType image/jpeg "access plus 6 months"
+ExpiresByType image/png "access plus 6 months"
+ExpiresByType text/css "access plus 6 months"
+ExpiresByType text/javascript "access plus 6 months"
+ExpiresByType application/javascript "access plus 6 months"
+# DO NOT REMOVE THIS LINE AND THE LINES ABOVE WhWMty:HOTLINKID
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Configure el paquete “ea-php83” como el lenguaje de programación predeterminado “PHP”.
+<IfModule mime_module>
+  AddType application/x-httpd-ea-php83 .php .php7 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
+
+# ---- Seguridad (2026) ----
+Options -Indexes
+ServerSignature Off
+
+# HTTPS obligatorio desde el servidor (antes solo por JavaScript)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Carpetas internas que no deben verse desde internet
+RedirectMatch 404 (?i)/(\.git|_notes|Connections|herramientas|nota/_notes)(/|$)
+
+# Archivos sensibles: logs, copias de respaldo, configuración, páginas de prueba y versiones viejas
+<FilesMatch "(?i)(^error_log$|\.(bak|sql|log|ini|old|orig|swp|xml\.bak)$|^\.htaccess\.txt$|^dwsync\.xml$|cpanel_backup|\scopy\.php$|^prueba|^index-|^index[12]\.html$|^usadoBaja copy|^select-user copy|^selectlocal copy|^userAlta copy|^usadosAlta copy|^fot-ant\.php$)">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set X-Frame-Options "SAMEORIGIN"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
+	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	Header always set Strict-Transport-Security "max-age=31536000"
+	Header unset X-Powered-By
+</IfModule>
